@@ -29,3 +29,4 @@ src/*.log
 .env.target
 development/logs/
 site
+tests/test_json.json
