@@ -646,6 +646,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sc_foundation.sc_date_helper.DateHelper.get_local_zoneinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_local_zoneinfo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sc_foundation.sc_date_helper.DateHelper.is_valid_date" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1156,6 +1167,17 @@
     <span class="md-ellipsis">
       
         get_local_timezone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sc_foundation.sc_date_helper.DateHelper.get_local_zoneinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_local_zoneinfo
       
     </span>
   </a>
@@ -3302,6 +3324,57 @@ The timezone will be included in the datetime string if it's included in dt_obj.
             <td>
               <div class="doc-md-description">
                 <p>The local timezone of the system.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="sc_foundation.sc_date_helper.DateHelper.get_local_zoneinfo" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_local_zoneinfo</span><span class="p">()</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get the local timezone as a real IANA zone, so the UTC offset is worked out for each date.</p>
+<p>get_local_timezone() returns a fixed UTC offset (the offset in force right now), which is wrong for
+any date on the other side of a daylight saving boundary. This function returns a ZoneInfo instead
+(e.g. Australia/Sydney) so that 2026-09-07 gets +10:00 and 2026-12-07 gets +11:00.</p>
+<p>The zone name is taken from the TZ environment variable if set, otherwise from the target of the
+/etc/localtime symlink. If neither yields a valid IANA zone (e.g. on Windows) this falls back to
+get_local_timezone().</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>tzinfo</code></td>            <td>
+                  <code><span title="tzinfo">tzinfo</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A ZoneInfo for the local timezone, or the fixed-offset local timezone if the zone name cannot be determined.</p>
               </div>
             </td>
           </tr>

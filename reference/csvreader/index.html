@@ -420,6 +420,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#datetime-columns-and-timezones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Datetime columns and timezones
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sc_foundation.sc_csv_reader.CSVReader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -662,6 +673,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#datetime-columns-and-timezones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Datetime columns and timezones
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sc_foundation.sc_csv_reader.CSVReader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -814,6 +836,13 @@ ETL0018AU,2025-04-28,PIMCO Global Bond Wholesale,AUD,0.90
     },
 ]
 </code></pre>
+<h3 id="datetime-columns-and-timezones">Datetime columns and timezones</h3>
+<p>Values read from a <code>datetime</code> column come back timezone-aware. If the value has no offset of its own, it is treated
+as local wall-clock time and attached to the machine's local IANA zone (for example <code>Australia/Sydney</code>), so the UTC
+offset that applied <em>on that date</em> is used: <code>2026-09-07 00:00:00</code> reads as <code>+10:00</code> and <code>2026-12-07 00:00:00</code> as
+<code>+11:00</code>, whatever the offset is today. If the format includes an offset (<code>%z</code>, or an ISO string with an offset),
+that offset is kept. The local zone is taken from the <code>TZ</code> environment variable or the <code>/etc/localtime</code> symlink; where
+neither is available it falls back to the current fixed offset. See <code>DateHelper.get_local_zoneinfo()</code>.</p>
 
 
 <div class="doc doc-object doc-class">
