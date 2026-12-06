@@ -176,7 +176,7 @@ class CSVReader:
                                 elif config["type"] == "datetime":
                                     # Convert datetime strings to datetime objects
                                     datetime_format = config.get("format", "%Y-%m-%d %H:%M:%S")
-                                    row_dict[header] = DateHelper.extract(row[i], datetime_format)
+                                    row_dict[header] = self._extract_datetime(row[i], datetime_format)
                                 elif config["type"] == "time":
                                     # Convert time strings to time objects
                                     time_format = config.get("format", "%H:%M:%S")
@@ -208,6 +208,37 @@ class CSVReader:
                     csv_data.append(row_dict)
 
             return csv_data
+
+    @staticmethod
+    def _extract_datetime(value: str, datetime_format: str) -> dt.datetime | dt.date | dt.time:
+        """Convert a datetime string from the CSV file to a timezone-aware datetime.
+
+        If the string carries its own UTC offset (a format with %z, or an ISO string with an offset) that offset is kept.
+        Otherwise the value is a local wall-clock time, and is given the local ZoneInfo zone so that the UTC offset
+        that applied on that date is used rather than the offset in force today (see Issue 23).
+
+        Args:
+            value (str): The string read from the CSV file.
+            datetime_format (str): The format for the column, or "ISO".
+
+        Returns:
+            result (datetime): The extracted datetime.
+        """
+        if datetime_format.upper() == "ISO":
+            try:
+                has_offset = dt.datetime.fromisoformat(value).tzinfo is not None
+            except ValueError:
+                has_offset = False
+        else:
+            has_offset = "%z" in datetime_format or "%Z" in datetime_format
+
+        if has_offset:
+            return DateHelper.extract(value, datetime_format)
+
+        naive = DateHelper.extract(value, datetime_format, hide_tz=True)
+        if isinstance(naive, dt.datetime):
+            return naive.replace(tzinfo=DateHelper.get_local_zoneinfo())
+        return naive
 
     def sort_csv_data(self, csv_data: list[dict]) -> list[dict]:
         """Sort the CSV data based on the header configuration.
@@ -335,7 +366,7 @@ class CSVReader:
                 if field_type == "date":
                     cutoff = DateHelper.today_add_days(-max_days)
                 elif field_type == "datetime":
-                    cutoff = DateHelper.add(DateHelper.now(), days=-max_days)
+                    cutoff = DateHelper.add(DateHelper.now(tzinfo=DateHelper.get_local_zoneinfo()), days=-max_days)
                     # cutoff = DateHelper.remove_timezone(cutoff)  # Issue 33
                 else:
                     continue  # Skip if field type is not date or datetime
@@ -345,7 +376,7 @@ class CSVReader:
                 if field_type == "date":
                     cutoff = DateHelper.today_add_days(-minimum_value)
                 elif field_type == "datetime":
-                    cutoff = DateHelper.add(DateHelper.now(), days=-minimum_value)
+                    cutoff = DateHelper.add(DateHelper.now(tzinfo=DateHelper.get_local_zoneinfo()), days=-minimum_value)
                     # cutoff = DateHelper.remove_timezone(cutoff)   # Issue 33
                 else:
                     continue  # Skip if field type is not date or datetime

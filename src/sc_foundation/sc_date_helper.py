@@ -3,8 +3,10 @@
 import contextlib
 import datetime as dt
 import json
+import os
 from pathlib import Path
 from warnings import deprecated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytz
 from astral import LocationInfo
@@ -12,6 +14,8 @@ from astral.sun import sun
 from tzfpy import get_tz
 
 from sc_foundation.sc_common import SCCommon
+
+LOCALTIME_PATH = Path("/etc/localtime")  # Symlink to the system zoneinfo file on macOS / Linux
 
 
 class DateHelper:  # noqa: PLR0904
@@ -472,6 +476,40 @@ class DateHelper:  # noqa: PLR0904
         """
         local_tz = dt.datetime.now().astimezone().tzinfo    # Issue 1
         return local_tz  # pyright: ignore[reportReturnType]
+
+    @staticmethod
+    def get_local_zoneinfo() -> dt.tzinfo:
+        """
+        Get the local timezone as a real IANA zone, so the UTC offset is worked out for each date.
+
+        get_local_timezone() returns a fixed UTC offset (the offset in force right now), which is wrong for
+        any date on the other side of a daylight saving boundary. This function returns a ZoneInfo instead
+        (e.g. Australia/Sydney) so that 2026-09-07 gets +10:00 and 2026-12-07 gets +11:00.
+
+        The zone name is taken from the TZ environment variable if set, otherwise from the target of the
+        /etc/localtime symlink. If neither yields a valid IANA zone (e.g. on Windows) this falls back to
+        get_local_timezone().
+
+        Returns:
+            tzinfo (tzinfo): A ZoneInfo for the local timezone, or the fixed-offset local timezone if the zone name cannot be determined.
+        """
+        candidates: list[str] = []
+        tz_env = os.environ.get("TZ", "").lstrip(":")
+        if tz_env:
+            candidates.append(tz_env)
+        try:
+            link = LOCALTIME_PATH.resolve()
+        except OSError:
+            link = None
+        if link is not None and "zoneinfo" in link.parts:
+            candidates.append("/".join(link.parts[link.parts.index("zoneinfo") + 1:]))
+
+        for name in candidates:
+            try:
+                return ZoneInfo(name)
+            except (ZoneInfoNotFoundError, ValueError, OSError):
+                continue
+        return DateHelper.get_local_timezone()
 
     @staticmethod
     def is_valid_date(date_str: str, format_str: str = "%Y-%m-%d") -> bool:

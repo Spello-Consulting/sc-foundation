@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 import pytest
 import pytz
@@ -374,6 +375,26 @@ def test_today_utc():
 # test_add_timezone()
 # test_get_file_date()
 # test_get_file_datetime()
+
+
+def test_get_local_zoneinfo_uses_tz_env(monkeypatch):
+    """TZ env var yields a real zone whose offset depends on the date."""
+    monkeypatch.setenv("TZ", "Australia/Sydney")
+    tz = DateHelper.get_local_zoneinfo()
+    assert isinstance(tz, ZoneInfo)
+    assert dt.datetime(2026, 9, 7, tzinfo=tz).utcoffset() == dt.timedelta(hours=10)
+    assert dt.datetime(2026, 12, 7, tzinfo=tz).utcoffset() == dt.timedelta(hours=11)
+
+
+def test_get_local_zoneinfo_falls_back(monkeypatch, tmp_path):
+    """With an unusable TZ and no readable /etc/localtime, falls back to the fixed-offset local timezone."""
+    monkeypatch.setenv("TZ", "Not/AZone")
+    fixed = dt.timezone(dt.timedelta(hours=3))
+    monkeypatch.setattr(DateHelper, "get_local_timezone", staticmethod(lambda: fixed))
+    monkeypatch.setattr("sc_foundation.sc_date_helper.LOCALTIME_PATH", tmp_path / "no_such_localtime")
+    assert DateHelper.get_local_zoneinfo() is fixed
+
+
 # test_get_local_timezone()
 # test_is_valid_date()
 # test_is_valid_datetime()
