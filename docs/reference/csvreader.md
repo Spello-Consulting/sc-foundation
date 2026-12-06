@@ -52,5 +52,13 @@ The header configuration might look like this:
     ]
 
 
+### Datetime columns and timezones
+
+Values read from a `datetime` column come back timezone-aware. If the value has no offset of its own, it is treated
+as local wall-clock time and attached to the machine's local IANA zone (for example `Australia/Sydney`), so the UTC
+offset that applied *on that date* is used: `2026-09-07 00:00:00` reads as `+10:00` and `2026-12-07 00:00:00` as
+`+11:00`, whatever the offset is today. If the format includes an offset (`%z`, or an ISO string with an offset),
+that offset is kept. The local zone is taken from the `TZ` environment variable or the `/etc/localtime` symlink; where
+neither is available it falls back to the current fixed offset. See `DateHelper.get_local_zoneinfo()`.
 
 ::: sc_foundation.sc_csv_reader.CSVReader
